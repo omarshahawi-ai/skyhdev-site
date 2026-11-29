@@ -61,3 +61,78 @@
     if (s) spy.observe(s);
   });
 })();
+
+/* Extra effects: count-up stats, gold dust in the hero, card tilt, cursor glow */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* Count-up numbers */
+  document.querySelectorAll('.stats b').forEach(function (b) {
+    var txt = b.textContent, m = txt.match(/[\d,]+/);
+    if (!m || reduce || !('IntersectionObserver' in window)) return;
+    var target = parseInt(m[0].replace(/,/g, ''), 10);
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      var t0 = performance.now(), dur = 1600;
+      (function step(t) {
+        var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+        b.textContent = txt.replace(m[0], (m[0].indexOf(',') > -1 ? Math.round(target * e).toLocaleString('en-US') : String(Math.round(target * e))));
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }, { threshold: 0.6 });
+    io.observe(b);
+  });
+
+  if (reduce) return;
+
+  /* Floating gold dust behind the hero logo */
+  var hero = document.querySelector('.hero');
+  if (hero) {
+    var c = document.createElement('canvas');
+    c.className = 'dust';
+    c.setAttribute('aria-hidden', 'true');
+    hero.insertBefore(c, hero.firstChild);
+    var x = c.getContext('2d'), w, h, ps = [], run = true;
+    function size() { w = c.width = hero.offsetWidth; h = c.height = hero.offsetHeight; }
+    size(); window.addEventListener('resize', size);
+    for (var i = 0; i < 45; i++) ps.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, s: Math.random() * .0004 + .00008, a: Math.random() * .6 + .2, ph: Math.random() * 6.28 });
+    new IntersectionObserver(function (es) { run = es[0].isIntersecting; if (run) draw(); }).observe(hero);
+    function draw(t) {
+      if (!run) return;
+      x.clearRect(0, 0, w, h);
+      ps.forEach(function (p) {
+        p.y -= p.s; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        var tw = .5 + .5 * Math.sin((t || 0) / 700 + p.ph);
+        x.beginPath();
+        x.arc(p.x * w + Math.sin((t || 0) / 3000 + p.ph) * 12, p.y * h, p.r, 0, 6.283);
+        x.fillStyle = 'rgba(232,207,138,' + (p.a * tw).toFixed(3) + ')';
+        x.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  if (!fine) return;
+
+  /* 3D tilt + glare on cards */
+  document.querySelectorAll('.card').forEach(function (card) {
+    card.addEventListener('mousemove', function (e) {
+      var r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (px * 100) + '%');
+      card.style.setProperty('--my', (py * 100) + '%');
+      card.style.transform = 'perspective(900px) rotateX(' + ((.5 - py) * 5) + 'deg) rotateY(' + ((px - .5) * 6) + 'deg) translateY(-4px)';
+    });
+    card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+  });
+
+  /* Soft gold glow that follows the cursor */
+  var g = document.createElement('div');
+  g.className = 'cursor-glow';
+  document.body.appendChild(g);
+  var gx = 0, gy = 0, tx = 0, ty = 0;
+  window.addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; g.style.opacity = 1; }, { passive: true });
+  (function loop() { gx += (tx - gx) * .12; gy += (ty - gy) * .12; g.style.transform = 'translate(' + (gx - 200) + 'px,' + (gy - 200) + 'px)'; requestAnimationFrame(loop); })();
+})();
