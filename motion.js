@@ -166,3 +166,40 @@
   }, { threshold: 0.4 });
   ts.forEach(function (t) { io.observe(t); });
 })();
+
+/* Lightbox for the Ein Hills gallery */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.stills a'));
+  if (!links.length) return;
+  var lb = document.createElement('div');
+  lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photo viewer');
+  lb.innerHTML = '<img alt=""><button class="x" aria-label="Close">&times;</button><button class="p" aria-label="Previous">&#8249;</button><button class="n" aria-label="Next">&#8250;</button><div class="c"></div>';
+  document.body.appendChild(lb);
+  var img = lb.querySelector('img'), cap = lb.querySelector('.c'), cur = 0, last = null;
+  function show(i) {
+    cur = (i + links.length) % links.length;
+    img.src = links[cur].getAttribute('href');
+    img.alt = links[cur].querySelector('img').alt;
+    cap.textContent = (cur + 1) + ' / ' + links.length;
+    new Image().src = links[(cur + 1) % links.length].getAttribute('href');
+  }
+  function open(i) { last = document.activeElement; show(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; lb.querySelector('.x').focus(); }
+  function close() { lb.classList.remove('open'); document.body.style.overflow = ''; img.removeAttribute('src'); if (last) last.focus(); }
+  links.forEach(function (a, i) { a.addEventListener('click', function (e) { e.preventDefault(); open(i); }); });
+  lb.querySelector('.x').onclick = close;
+  lb.querySelector('.p').onclick = function () { show(cur - 1); };
+  lb.querySelector('.n').onclick = function () { show(cur + 1); };
+  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+  var sx = null;
+  lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) {
+    if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+  });
+})();
