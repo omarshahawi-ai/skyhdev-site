@@ -136,3 +136,33 @@
   window.addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; g.style.opacity = 1; }, { passive: true });
   (function loop() { gx += (tx - gx) * .12; gy += (ty - gy) * .12; g.style.transform = 'translate(' + (gx - 200) + 'px,' + (gy - 200) + 'px)'; requestAnimationFrame(loop); })();
 })();
+
+/* Letter-by-letter text reveal */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-split]').forEach(function (el) {
+    var text = el.textContent.trim(), n = 0;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split(' ').forEach(function (word, wi, arr) {
+      var w = document.createElement('span');
+      w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+      word.split('').forEach(function (ch) {
+        var c = document.createElement('span');
+        c.className = 'ch'; c.textContent = ch;
+        c.style.setProperty('--i', n++);
+        w.appendChild(c);
+      });
+      el.appendChild(w);
+      if (wi < arr.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    el.classList.add('split');
+    if (reduce) el.classList.add('split-in');
+  });
+  var ts = document.querySelectorAll('.split');
+  if (!('IntersectionObserver' in window)) { ts.forEach(function (t) { t.classList.add('split-in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('split-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.4 });
+  ts.forEach(function (t) { io.observe(t); });
+})();
