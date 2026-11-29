@@ -145,3 +145,28 @@ a:focus-visible, .btn:focus-visible { outline: 3px solid var(--navy); outline-of
   #photos .gallery a:first-child img { aspect-ratio: 8 / 3; }
 }
 #photos .note { margin-top: 0; margin-bottom: 12px; }
+
+/* Black theme */
+:root { --navy: #000; --cream: #000; --ink: #f2efe6; --muted: #a8a49a; --line: #2a2a2a; --panel: #0d0d0d; }
+body { background: #000; color: var(--ink); }
+.top, footer { background: #000; color: #fff; }
+.hero { background: #000; color: var(--ink); }
+.hero-photo { background: #000; }
+section.alt { background: var(--panel); border-color: var(--line); }
+h2, .card h3, #about h3, .timeline .yr { color: var(--gold); }
+.card, .project-card { background: var(--panel); border-color: var(--line); }
+.card:hover { box-shadow: 0 10px 24px rgba(201, 165, 78, .15); }
+.gallery img:hover { box-shadow: 0 8px 20px rgba(201, 165, 78, .3); }
+.btn { background: var(--gold); border-color: var(--gold); color: #000; }
+.btn:hover { background: #fff; border-color: #fff; color: #000; }
+.btn-outline { background: transparent; color: var(--gold); }
+.btn-outline:hover { background: var(--gold); border-color: var(--gold); color: #000; }
+section p a.btn { color: #000; }
+section p a.btn-outline { color: var(--gold); }
+.project-card a, section p a { color: var(--gold); }
+.note { color: var(--muted); }
+.masterplan { background: #000; border-color: var(--line); }
+.timeline li::before { background: #000; }
+a:focus-visible, .btn:focus-visible { outline-color: var(--gold); }
+.skip { color: #000; }
+.hero-logo { filter: invert(1) hue-rotate(180deg) contrast(1.4) brightness(.95); mix-blend-mode: lighten; }
