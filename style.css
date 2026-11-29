@@ -247,3 +247,20 @@ h2.split .ch { background: var(--gold-grad); -webkit-background-clip: text; back
 .value::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--gold-grad); transition: width .5s ease; }
 .value:hover::after { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .strip-track, .scroll-cue span { animation: none; } .split .ch { opacity: 1; transform: none; } }
+
+/* Ein Hills gallery + lightbox */
+#gallery { max-width: 1100px; }
+.stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.stills a { display: block; overflow: hidden; border-radius: 6px; line-height: 0; position: relative; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+.stills img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .4s; filter: saturate(.92); }
+.stills a:hover img { transform: scale(1.07); filter: saturate(1.15); }
+.stills a::after { content: ""; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(201,165,78,0); transition: box-shadow .3s; }
+.stills a:hover::after { box-shadow: inset 0 0 0 2px rgba(201,165,78,.85); }
+.lb { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.94); }
+.lb.open { display: flex; animation: lbin .3s ease both; }
+@keyframes lbin { from { opacity: 0; } to { opacity: 1; } }
+.lb img { max-width: 92vw; max-height: 86vh; border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.8); }
+.lb button { position: absolute; background: none; border: 0; color: #e8cf8a; font-size: 2.2rem; cursor: pointer; padding: 14px 18px; line-height: 1; }
+.lb button:hover { color: #fff; }
+.lb .x { top: 8px; right: 8px; } .lb .p { left: 4px; top: 50%; translate: 0 -50%; } .lb .n { right: 4px; top: 50%; translate: 0 -50%; }
+.lb .c { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #a8a49a; font-size: .85rem; letter-spacing: 2px; }
